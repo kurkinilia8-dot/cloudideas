@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Облако идей — визуальный прототип</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="questions.css" />
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.7/build/d3.layout.cloud.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar shell">
+    <button class="brand" data-view="home"><span class="brand-mark">✦</span><span>Облако <em>идей</em></span></button>
+    <nav><button class="nav-link active" data-view="home">Главная</button><button class="nav-link" data-view="participant">Участник</button><button class="nav-link" data-view="admin">Организатор</button></nav>
+    <button class="icon-button" id="themeToggle" title="Переключить тему">☼</button>
+  </header>
+
+  <main class="shell">
+    <section id="homeView" class="view active-view">
+      <div class="hero-grid">
+        <div class="hero-copy"><div class="eyebrow"><span></span> интерактивный формат встреч</div><h1>Идеи, которые<br><i>видно сразу.</i></h1><p>Собирай мнения, объединяй мысли и смотри, что действительно важно для людей.</p><div class="hero-actions"><button class="primary-button" data-open-create>Создать облако <span>↗</span></button><button class="text-button" data-view="participant">Посмотреть демо <span>→</span></button></div><div class="hero-note"><div class="avatar-stack"><b>А</b><b>М</b><b>К</b><b>+</b></div><span>Уже используют для встреч,<br>ретроспектив и брейнштормов</span></div></div>
+        <div class="hero-cloud-card"><div class="card-orbit orbit-one"></div><div class="card-orbit orbit-two"></div><div id="homeCloud" class="cloud-canvas small-cloud"></div><div class="cloud-caption"><span class="live-dot"></span> живая визуализация</div></div>
+      </div>
+      <div class="feature-row"><div><span class="feature-icon purple">✦</span><strong>Без регистрации</strong><small>Просто отправь ссылку</small></div><div><span class="feature-icon blue">↗</span><strong>Всё на виду</strong><small>Облако растёт в реальном времени</small></div><div><span class="feature-icon coral">⌁</span><strong>Для любого формата</strong><small>Встречи, события, команды</small></div></div>
+    </section>
+
+    <section id="createView" class="view"><div class="section-heading"><button class="back-button" data-view="home">←</button><div><div class="eyebrow"><span></span> новый проект</div><h2>Создай пространство<br><i>для мыслей.</i></h2></div></div><div class="form-layout"><form id="createForm" class="surface form-card"><label>Название облака<input id="cloudTitle" value="Что делает команду сильнее?" required></label><label>Вопрос для участников<textarea id="cloudQuestion" rows="3" required>Одним словом: что помогает нам двигаться вперёд?</textarea></label><label>Подсказка <span class="optional">необязательно</span><input id="cloudHint" value="Первое слово, которое приходит в голову"></label><div class="form-divider"></div><div class="setting-line"><div><strong>Показывать облако участникам</strong><small>Ответы будут видны всем сразу</small></div><button type="button" class="toggle on" data-toggle="showCloud"><span></span></button></div><div class="setting-line"><div><strong>Один ответ с браузера</strong><small>Помогает сохранить фокус</small></div><button type="button" class="toggle on" data-toggle="oneAnswer"><span></span></button></div><div class="theme-picker"><strong>Визуальная тема</strong><div><button type="button" class="theme-choice selected" data-theme="light"><span class="swatch light-swatch"></span> Светлая</button><button type="button" class="theme-choice" data-theme="dark"><span class="swatch dark-swatch"></span> Тёмная</button></div></div><button class="primary-button full" type="submit">Создать облако <span>↗</span></button></form><div class="preview-pane"><span class="preview-label">так это увидят участники</span><div class="surface preview-card"><div class="mini-question">Одним словом: что помогает нам двигаться вперёд?</div><div id="createCloud" class="cloud-canvas"></div><div class="preview-footer"><span class="live-dot"></span> облако будет обновляться в реальном времени</div></div></div></div></section>
+
+    <section id="participantView" class="view"><div class="participant-top"><div><div class="eyebrow"><span></span> <span id="participantSessionLabel">облако команды</span></div><h2 id="participantTitle">Что помогает нам двигаться вперёд?</h2><p id="participantHint">Первое слово, которое приходит в голову</p><div id="participantStopped" class="session-notice hidden">Сбор ответов остановлен организатором</div></div><button class="ghost-button" data-view="home">← На главную</button></div><div class="participant-layout"><div class="surface answer-card"><div class="answer-icon">✦</div><h3>Твоя очередь</h3><p>Одно слово — одна мысль.<br>Пиши первое, что приходит в голову.</p><form id="answerForm"><div class="input-wrap"><input id="answerInput" maxlength="40" placeholder="Напиши своё слово..." autocomplete="off"><span>⌘↵</span></div><button class="primary-button full" type="submit">Отправить ответ <span>↗</span></button></form><div id="answerMessage" class="answer-message"></div><small class="privacy-note">Без регистрации · ответ анонимный</small></div><div class="surface participant-cloud-card"><div class="cloud-card-header"><div><span class="live-dot"></span><strong>Ответы команды</strong><small id="responseCount">12 слов · обновляется сейчас</small></div><span class="pulse">●</span></div><div id="participantCloud" class="cloud-canvas large-cloud"></div></div></div></section>
+
+    <section id="adminView" class="view"><div class="admin-header"><div><div class="eyebrow"><span></span> панель организатора</div><h2 id="adminSessionTitle">Ретроспектива — <i>это мы.</i></h2><p>Переключайте вопросы — участники увидят активный автоматически.</p></div><div class="admin-actions"><button class="ghost-button" id="presentationButton">▣ Полный экран</button><button class="primary-button" id="downloadButton">↓ Скачать PNG</button></div></div><div class="stats-row"><div class="surface stat-card"><span>всего ответов</span><strong id="totalResponses">12</strong><small><b>+3</b> за последний час</small></div><div class="surface stat-card"><span>уникальных слов</span><strong id="uniqueWords">9</strong><small>активный вопрос</small></div><div class="surface stat-card"><span>статус</span><strong class="status"><i></i> <span id="sessionStatus">Сбор идёт</span></strong><small>обновлено только что</small></div></div><div class="surface questions-card"><div class="questions-header"><div><strong>Вопросы сессии</strong><small>Активный вопрос виден всем участникам</small></div><button class="primary-button small-button" id="addQuestion">+ Добавить вопрос</button></div><div id="questionsList"></div></div><div class="admin-grid"><div class="surface admin-cloud-card"><div class="admin-card-header"><div><strong>Живое облако</strong><small id="activeQuestionLabel">Так его увидят на экране</small></div><button class="icon-button" id="adminTheme">☾</button></div><div id="adminCloud" class="cloud-canvas admin-cloud"></div></div><div class="surface responses-card"><div class="responses-header"><div><strong>Ответы активного вопроса</strong><small>Отдельно от других вопросов</small></div><button class="text-button" id="clearResponses">Очистить</button></div><div id="responsesList"></div></div></div><div class="admin-footer"><span>Единая ссылка для участников</span><div class="share-url">oblako-idey.ru/session/<b>retro-7kq2</b><button id="copyLink">⧉</button></div><button class="danger-button" id="stopCollection">Остановить сбор</button></div></section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <div id="presentation" class="presentation"><button id="closePresentation" class="presentation-close">×</button><div class="eyebrow"><span></span> облако команды</div><h2>Одним словом: что помогает нам двигаться вперёд?</h2><div id="presentationCloud" class="cloud-canvas presentation-cloud"></div><div class="presentation-live"><span class="live-dot"></span> ответы появляются в реальном времени</div></div>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-api.js"></script>
+  <script src="app.js"></script>
+  <script src="four-words.js"></script>
+  <script src="production-mode.js"></script>
+  <script src="supabase-live.js"></script>
+</body></html>
