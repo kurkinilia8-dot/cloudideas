@@ -23,7 +23,7 @@
       await hydrateSession(result.session_id);
       navigate('admin');
       const participantUrl = `${location.origin}${location.pathname}?session=${result.session_id}`;
-      $('.share-url b').textContent = participantUrl;
+      $('#shareUrlText').textContent = participantUrl;
       $('.share-url').dataset.shareUrl = participantUrl;
       toast('Сессия сохранена в Supabase');
       subscribe(result.session_id);
@@ -52,6 +52,11 @@
     }));
     renderParticipant();
     renderAdmin();
+    if (adminToken && $('#shareUrlText')) {
+      const participantUrl = `${location.origin}${location.pathname}?session=${id}`;
+      $('#shareUrlText').textContent = participantUrl;
+      $('.share-url').dataset.shareUrl = participantUrl;
+    }
   }
 
   function subscribe(id) {

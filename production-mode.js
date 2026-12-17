@@ -7,7 +7,7 @@ $('#cloudTitle').value = '';
 $('#cloudQuestion').value = '';
 $('#cloudHint').value = '';
 $('.mini-question').textContent = 'Предварительный просмотр появится после создания сессии';
-$('.share-url b').textContent = 'ссылка появится после создания';
+$('.share-url').innerHTML = '<span id="shareUrlText">ссылка появится после создания</span><button id="copyLink">⧉</button>';
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
 
 renderAll = function() {
