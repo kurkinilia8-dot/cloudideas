@@ -1,6 +1,7 @@
 // В production-режиме стартуем без тестовых вопросов и ответов.
 state.questions = [];
 state.activeQuestionId = null;
+const previewWords = [['команда',8],['идеи',7],['фокус',6],['доверие',5],['ритм',4],['энергия',4],['синхронность',3]];
 
 // Убираем тестовые значения из стартового интерфейса.
 $('#cloudTitle').value = '';
@@ -12,11 +13,19 @@ $('.share-url').innerHTML = '<span id="shareUrlText">ссылка появитс
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
 
 renderAll = function() {
-  layoutCloud('#homeCloud', []);
-  layoutCloud('#createCloud', []);
+  layoutCloud('#homeCloud', previewWords);
+  layoutCloud('#createCloud', previewWords);
   layoutCloud('#participantCloud', []);
   layoutCloud('#adminCloud', []);
 };
+
+function refreshCreatePreview() {
+  const question = $('#cloudQuestion')?.value.trim();
+  $('.mini-question').textContent = question || 'Так вопрос увидят участники';
+  layoutCloud('#createCloud', previewWords);
+}
+$('#cloudQuestion')?.addEventListener('input', refreshCreatePreview);
+refreshCreatePreview();
 
 renderParticipant = function() {
   const question = activeQuestion();

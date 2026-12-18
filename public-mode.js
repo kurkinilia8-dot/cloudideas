@@ -16,7 +16,9 @@
   };
 
   // На публичной странице нет доступа к созданию, админке и демо-переходам.
-  document.querySelectorAll('.nav-link[data-view="participant"], .nav-link[data-view="admin"], [data-view="participant"]').forEach(item => item.remove());
+  document.querySelectorAll('.nav-link[data-view="home"], .nav-link[data-view="participant"], .nav-link[data-view="admin"], [data-view="participant"]').forEach(item => item.remove());
+  const themeToggle = document.querySelector('#themeToggle');
+  if (themeToggle) { themeToggle.textContent = '☾'; themeToggle.title = 'Сменить тему'; }
   if (hasSession) setApplicationMode(isAdmin ? 'admin' : 'participant');
   else setApplicationMode('landing');
 })();

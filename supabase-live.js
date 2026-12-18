@@ -103,6 +103,24 @@
   }
 
   function bindAdminActions(id, token) {
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#copyLink')) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const link = document.querySelector('.share-url')?.dataset.shareUrl || `${location.origin}${location.pathname}?session=${id}`;
+      navigator.clipboard?.writeText(link).then(() => toast('Ссылка скопирована')).catch(() => toast('Не удалось скопировать ссылку'));
+    }, true);
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#presentationButton')) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const overlay = $('#presentation');
+      overlay.classList.add('open', 'presentation-cloud-only');
+      const question = activeQuestion();
+      layoutCloud('#presentationCloud', question?.words || [], true);
+    }, true);
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#closePresentation')) return;
+      $('#presentation').classList.remove('open', 'presentation-cloud-only');
+    }, true);
     document.addEventListener('click', async event => {
       const activate = event.target.closest('[data-q]');
       const addButton = event.target.closest('#addQuestion');
