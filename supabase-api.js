@@ -26,11 +26,29 @@ window.cloudApi = {
     return data || [];
   },
 
+  async getAdminResponses(questionId, adminToken) {
+    const { data, error } = await window.supabaseClient.rpc('admin_get_question_responses', {
+      p_question_id: questionId,
+      p_admin_token: adminToken
+    });
+    if (error) throw error;
+    return data || [];
+  },
+
   async submitResponse(questionId, word, participantId) {
     const { data, error } = await window.supabaseClient.rpc('submit_response', {
       p_question_id: questionId,
       p_word: word,
       p_participant_id: participantId
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteResponse(responseId, adminToken) {
+    const { data, error } = await window.supabaseClient.rpc('admin_delete_response', {
+      p_response_id: responseId,
+      p_admin_token: adminToken
     });
     if (error) throw error;
     return data;

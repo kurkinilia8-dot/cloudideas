@@ -8,6 +8,11 @@ $('#cloudTitle').value = '';
 $('#cloudQuestion').value = '';
 $('#cloudHint').value = '';
 $('#cloudQuestion').removeAttribute('required');
+// Ограничение «один ответ с браузера» пока не входит в модель сессии Supabase.
+// Убираем неработающую настройку из production-интерфейса.
+document.querySelectorAll('.setting-line').forEach(line => {
+  if (line.textContent.includes('Один ответ с браузера') || line.textContent.includes('Показывать облако участникам')) line.remove();
+});
 $('.mini-question').textContent = 'Предварительный просмотр появится после создания сессии';
 $('.share-url').innerHTML = '<span id="shareUrlText">ссылка появится после создания</span><button id="copyLink">⧉</button>';
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
@@ -55,6 +60,21 @@ renderParticipant = function() {
   $('#answerInput').disabled = state.status !== 'active';
   $('#answerForm button').disabled = state.status !== 'active';
   layoutCloud('#participantCloud', question.words);
+};
+
+function escapeResponseHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[character]));
+}
+
+renderResponses = function() {
+  const question = activeQuestion();
+  const list = $('#responsesList');
+  if (!question || !list) return;
+  const rows = question.responseRows || [];
+  list.innerHTML = rows.map(row => `<div class="response-item"><div><b>${escapeResponseHtml(row.word)}</b><small>${new Date(row.created_at).toLocaleString('ru-RU')}</small></div><button class="question-action danger-mini" data-response-delete="${row.id}" title="Удалить ответ">Удалить</button></div>`).join('') || '<div class="empty-list">Ответов пока нет</div>';
+  $('#totalResponses').textContent = question.responses.length;
+  $('#uniqueWords').textContent = new Set(question.responses.map(word => word.toLowerCase())).size;
+  $('#activeQuestionLabel').textContent = question.text;
 };
 
 renderAdmin = function() {

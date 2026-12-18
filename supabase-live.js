@@ -49,6 +49,7 @@
       const rows = await window.cloudApi.getQuestionCloud(question.id);
       question.words = rows.map(row => [row.normalized_word, Number(row.count)]);
       question.responses = rows.flatMap(row => Array.from({ length: Number(row.count) }, () => row.word));
+      question.responseRows = adminToken ? await window.cloudApi.getAdminResponses(question.id, adminToken) : [];
     }));
     renderParticipant();
     renderAdmin();
@@ -137,9 +138,17 @@
       const addButton = event.target.closest('#addQuestion');
       const editButton = event.target.closest('[data-edit]');
       const deleteButton = event.target.closest('[data-delete]');
+      const responseDeleteButton = event.target.closest('[data-response-delete]');
       const stopButton = event.target.closest('#stopCollection');
       try {
-        if (addButton) {
+        if (responseDeleteButton) {
+          event.preventDefault(); event.stopImmediatePropagation();
+          if (confirm('Удалить этот ответ?')) {
+            await window.cloudApi.deleteResponse(responseDeleteButton.dataset.responseDelete, token);
+            await hydrateSession(id);
+            toast('Ответ удалён');
+          }
+        } else if (addButton) {
           event.preventDefault(); event.stopImmediatePropagation();
           const text = prompt('Новый вопрос для участников');
           if (text?.trim()) { await window.cloudApi.addQuestion(id, token, text.trim()); await hydrateSession(id); toast('Вопрос сохранён'); }
