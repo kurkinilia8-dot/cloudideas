@@ -14,13 +14,13 @@
     event.stopImmediatePropagation();
     const title = $('#cloudTitle').value.trim() || 'Новая сессия';
     const firstQuestion = $('#cloudQuestion').value.trim();
-    if (!firstQuestion) return toast('Добавьте первый вопрос');
     const token = `${crypto.randomUUID()}${crypto.randomUUID()}`;
     try {
-      const result = await window.cloudApi.createSession(title, [firstQuestion], token);
+      const result = await window.cloudApi.createSession(title, firstQuestion ? [firstQuestion] : [], token);
       const adminUrl = `${location.pathname}?session=${result.session_id}#admin=${encodeURIComponent(token)}`;
       history.replaceState({}, '', adminUrl);
       await hydrateSession(result.session_id);
+      window.setApplicationMode?.('admin');
       navigate('admin');
       const participantUrl = `${location.origin}${location.pathname}?session=${result.session_id}`;
       $('#shareUrlText').textContent = participantUrl;

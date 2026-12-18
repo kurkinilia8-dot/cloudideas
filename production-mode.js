@@ -6,6 +6,7 @@ state.activeQuestionId = null;
 $('#cloudTitle').value = '';
 $('#cloudQuestion').value = '';
 $('#cloudHint').value = '';
+$('#cloudQuestion').removeAttribute('required');
 $('.mini-question').textContent = 'Предварительный просмотр появится после создания сессии';
 $('.share-url').innerHTML = '<span id="shareUrlText">ссылка появится после создания</span><button id="copyLink">⧉</button>';
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
