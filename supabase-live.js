@@ -52,6 +52,9 @@
     }));
     renderParticipant();
     renderAdmin();
+    if ($('#presentation')?.classList.contains('presentation-cloud-only')) {
+      layoutCloud('#presentationCloud', activeQuestion()?.words || [], true);
+    }
     if (adminToken && $('#shareUrlText')) {
       const participantUrl = `${location.origin}${location.pathname}?session=${id}`;
       $('#shareUrlText').textContent = participantUrl;
@@ -75,6 +78,9 @@
         question.responses = rows.flatMap(row => Array.from({ length: Number(row.count) }, () => row.word));
         renderParticipant();
         renderAdmin();
+        if ($('#presentation')?.classList.contains('presentation-cloud-only')) {
+          layoutCloud('#presentationCloud', activeQuestion()?.words || [], true);
+        }
       }).subscribe();
     startPolling(id);
   }

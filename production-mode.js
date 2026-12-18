@@ -13,8 +13,8 @@ $('.share-url').innerHTML = '<span id="shareUrlText">ссылка появитс
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
 
 renderAll = function() {
-  layoutCloud('#homeCloud', previewWords);
-  layoutCloud('#createCloud', previewWords);
+  layoutCloud('#homeCloud', previewWords, state.theme === 'dark');
+  layoutCloud('#createCloud', previewWords, state.theme === 'dark');
   layoutCloud('#participantCloud', []);
   layoutCloud('#adminCloud', []);
 };
@@ -22,10 +22,19 @@ renderAll = function() {
 function refreshCreatePreview() {
   const question = $('#cloudQuestion')?.value.trim();
   $('.mini-question').textContent = question || 'Так вопрос увидят участники';
-  layoutCloud('#createCloud', previewWords);
+  layoutCloud('#createCloud', previewWords, state.theme === 'dark');
 }
 $('#cloudQuestion')?.addEventListener('input', refreshCreatePreview);
 refreshCreatePreview();
+
+// Переключатель темы работает и на стартовой странице, и в production-режиме.
+$('#themeToggle')?.addEventListener('click', event => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.body.classList.toggle('dark', state.theme === 'dark');
+  renderAll();
+}, true);
 
 renderParticipant = function() {
   const question = activeQuestion();
