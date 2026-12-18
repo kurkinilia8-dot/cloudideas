@@ -16,6 +16,8 @@ document.querySelectorAll('.setting-line').forEach(line => {
 $('.mini-question').textContent = 'Предварительный просмотр появится после создания сессии';
 $('.share-url').innerHTML = '<span id="shareUrlText">ссылка появится после создания</span><button id="copyLink">⧉</button>';
 $('#adminSessionTitle').innerHTML = 'Новая <i>сессия.</i>';
+const recentResponsesLabel = document.querySelector('.stat-card small');
+if (recentResponsesLabel) recentResponsesLabel.innerHTML = '<b id="recentResponses">+0</b> за последний час';
 
 renderAll = function() {
   layoutCloud('#homeCloud', previewWords, state.theme === 'dark');
@@ -66,6 +68,14 @@ function escapeResponseHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[character]));
 }
 
+function updateRecentResponses(question) {
+  const recent = (question?.responseRows || []).filter(row => {
+    const timestamp = Date.parse(row.created_at);
+    return Number.isFinite(timestamp) && timestamp >= Date.now() - 60 * 60 * 1000;
+  }).length;
+  $('#recentResponses').textContent = `+${recent}`;
+}
+
 renderResponses = function() {
   const question = activeQuestion();
   const list = $('#responsesList');
@@ -75,6 +85,7 @@ renderResponses = function() {
   $('#totalResponses').textContent = question.responses.length;
   $('#uniqueWords').textContent = new Set(question.responses.map(word => word.toLowerCase())).size;
   $('#activeQuestionLabel').textContent = question.text;
+  updateRecentResponses(question);
 };
 
 renderAdmin = function() {
@@ -86,6 +97,7 @@ renderAdmin = function() {
     $('#responsesList').innerHTML = '<div class="empty-list">Ответов пока нет</div>';
     $('#totalResponses').textContent = '0';
     $('#uniqueWords').textContent = '0';
+    $('#recentResponses').textContent = '+0';
     $('#activeQuestionLabel').textContent = 'Вопрос ещё не активирован';
     layoutCloud('#adminCloud', []);
   } else {
