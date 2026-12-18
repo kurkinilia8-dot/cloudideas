@@ -49,7 +49,16 @@
       const rows = await window.cloudApi.getQuestionCloud(question.id);
       question.words = rows.map(row => [row.normalized_word, Number(row.count)]);
       question.responses = rows.flatMap(row => Array.from({ length: Number(row.count) }, () => row.word));
-      question.responseRows = adminToken ? await window.cloudApi.getAdminResponses(question.id, adminToken) : [];
+      question.responseRows = [];
+      if (adminToken) {
+        try {
+          question.responseRows = await window.cloudApi.getAdminResponses(question.id, adminToken);
+        } catch (error) {
+          // Старые сессии могут быть открыты до применения admin-response-rpcs.sql.
+          // Не скрываем ответы в панели, даже если список с ID ещё недоступен.
+          console.warn('Admin response details unavailable', error);
+        }
+      }
     }));
     renderParticipant();
     renderAdmin();

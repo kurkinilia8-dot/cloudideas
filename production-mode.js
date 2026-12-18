@@ -80,8 +80,10 @@ renderResponses = function() {
   const question = activeQuestion();
   const list = $('#responsesList');
   if (!question || !list) return;
-  const rows = question.responseRows || [];
-  list.innerHTML = rows.map(row => `<div class="response-item"><div><b>${escapeResponseHtml(row.word)}</b><small>${new Date(row.created_at).toLocaleString('ru-RU')}</small></div><button class="question-action danger-mini" data-response-delete="${row.id}" title="Удалить ответ">Удалить</button></div>`).join('') || '<div class="empty-list">Ответов пока нет</div>';
+  const rows = question.responseRows?.length
+    ? question.responseRows
+    : question.responses.map(word => ({ word, id: '', created_at: '' }));
+  list.innerHTML = rows.map(row => `<div class="response-item"><div><b>${escapeResponseHtml(row.word)}</b><small>${row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : 'ответ получен'}</small></div>${row.id ? `<button class="question-action danger-mini" data-response-delete="${row.id}" title="Удалить ответ">Удалить</button>` : '<small class="response-legacy-note">обновите SQL для удаления</small>'}</div>`).join('') || '<div class="empty-list">Ответов пока нет</div>';
   $('#totalResponses').textContent = question.responses.length;
   $('#uniqueWords').textContent = new Set(question.responses.map(word => word.toLowerCase())).size;
   $('#activeQuestionLabel').textContent = question.text;
