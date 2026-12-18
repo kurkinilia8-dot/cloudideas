@@ -76,6 +76,30 @@
         renderParticipant();
         renderAdmin();
       }).subscribe();
+    startPolling(id);
+  }
+
+  // Надёжный fallback для GitHub Pages: Realtime может не доставить событие
+  // из-за ограничений RLS/publication, поэтому состояние регулярно сверяется с БД.
+  function startPolling(id) {
+    if (window.__oblakoPolling) clearInterval(window.__oblakoPolling);
+    let busy = false;
+    window.__oblakoPolling = setInterval(async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      const previousQuestion = state.activeQuestionId;
+      try {
+        await hydrateSession(id);
+        if (previousQuestion && previousQuestion !== state.activeQuestionId) {
+          $('#answerInput').value = '';
+          toast('Организатор переключил вопрос');
+        }
+      } catch (error) {
+        console.warn('Polling Supabase failed', error);
+      } finally {
+        busy = false;
+      }
+    }, 2000);
   }
 
   function bindAdminActions(id, token) {

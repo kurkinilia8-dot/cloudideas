@@ -20,6 +20,7 @@ renderAll = function() {
 
 renderParticipant = function() {
   const question = activeQuestion();
+  $('#participantSessionLabel').textContent = state.sessionTitle || 'облако команды';
   if (!question) {
     $('#participantTitle').textContent = 'Ожидание активного вопроса';
     $('#participantHint').textContent = 'Организатор ещё не активировал вопрос';
@@ -29,7 +30,6 @@ renderParticipant = function() {
     layoutCloud('#participantCloud', []);
     return;
   }
-  $('#participantSessionLabel').textContent = state.sessionTitle.toLowerCase();
   $('#participantTitle').textContent = question.text;
   $('#participantHint').textContent = state.status === 'active' ? 'До четырёх слов — одна мысль' : 'Сессия остановлена';
   $('#responseCount').textContent = `${question.responses.length} ответов · обновляется сейчас`;
@@ -40,6 +40,7 @@ renderParticipant = function() {
 };
 
 renderAdmin = function() {
+  $('#adminSessionTitle').textContent = state.sessionTitle || 'Новая сессия';
   renderQuestions();
   const question = activeQuestion();
   if (!question) {
