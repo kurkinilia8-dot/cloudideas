@@ -125,6 +125,8 @@
     try {
       await window.cloudApi.submitResponse(state.activeQuestionId, word, participantId);
       input.value = '';
+      // Не полагаемся только на Realtime: сразу перечитываем облако из базы.
+      await hydrateSession();
       $('#answerMessage').textContent = 'Твой ответ добавлен! Спасибо';
       setTimeout(() => $('#answerMessage').textContent = '', 3000);
     } catch (error) {
