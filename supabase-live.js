@@ -110,6 +110,11 @@
 
   function bindAdminActions(id, token) {
     document.addEventListener('click', event => {
+      if (!event.target.closest('#downloadButton')) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      downloadCloudPng();
+    }, true);
+    document.addEventListener('click', event => {
       if (!event.target.closest('#copyLink')) return;
       event.preventDefault(); event.stopImmediatePropagation();
       const link = document.querySelector('.share-url')?.dataset.shareUrl || `${location.origin}${location.pathname}?session=${id}`;
@@ -160,6 +165,40 @@
         toast(`Ошибка Supabase: ${error.message || 'операция не выполнена'}`);
       }
     }, true);
+  }
+
+  function downloadCloudPng() {
+    const source = document.querySelector('#adminCloud svg');
+    if (!source) return toast('В облаке пока нет ответов для экспорта');
+    const width = Number(source.getAttribute('width')) || source.viewBox.baseVal.width || 900;
+    const height = Number(source.getAttribute('height')) || source.viewBox.baseVal.height || 600;
+    const background = state.theme === 'dark' ? '#1a1b32' : '#ffffff';
+    const serialized = new XMLSerializer().serializeToString(source);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${background}"/>${serialized.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const context = canvas.getContext('2d');
+      context.scale(scale, scale);
+      context.drawImage(image, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(result => {
+        if (!result) return toast('Не удалось подготовить PNG');
+        const link = document.createElement('a');
+        const title = (state.sessionTitle || 'oblako-idey').toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-').replace(/^-|-$/g, '');
+        link.href = URL.createObjectURL(result);
+        link.download = `${title || 'oblako-idey'}-cloud.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }, 'image/png');
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); toast('Не удалось подготовить PNG'); };
+    image.src = url;
   }
 
   document.addEventListener('submit', async event => {
